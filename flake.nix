@@ -227,15 +227,23 @@
           ];
         };
       };
+
+      # The appimage recipe builds `appimage[-zstd][-nomesa]` from its flags.
+      appimage = pkgs.callPackage ./nix/inkscape-appimage.nix {
+        inherit inkscape;
+        inherit (tools) inkscape-run;
+        inherit (nix-appimage.lib.${system}) mkAppImage;
+      };
+      appimage-nomesa = appimage.override {
+        inkscape-run = tools.inkscape-run.override { withMesa = false; };
+      };
     in
     {
       packages.${system} = tools // {
         default = inkscape;
-        appimage = pkgs.callPackage ./nix/inkscape-appimage.nix {
-          inherit inkscape;
-          inherit (tools) inkscape-run;
-          inherit (nix-appimage.lib.${system}) mkAppImage;
-        };
+        inherit appimage appimage-nomesa;
+        appimage-zstd = appimage.override { zstdCompression = true; };
+        appimage-zstd-nomesa = appimage-nomesa.override { zstdCompression = true; };
       };
 
       formatter.${system} = project.formatter;

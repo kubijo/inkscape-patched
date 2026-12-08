@@ -45,7 +45,9 @@ package:
     {{ nix_dev }} inkscape-patches tracked
     {{ nix_dev }} nom build
 
-# Single-file AppImage of the hermetic package into ./result-appimage
-appimage:
+# Single-file AppImage of the hermetic package into ./result-appimage (--zstd: smaller file; --no-mesa: no bundled GL, so GPU only with host NVIDIA)
+[arg("nomesa", long="no-mesa", value="-nomesa")]
+[arg("zstd", long, value="-zstd")]
+appimage zstd="" nomesa="":
     {{ nix_dev }} inkscape-patches tracked
-    {{ nix_dev }} nom build .#appimage --out-link result-appimage
+    {{ nix_dev }} nom build .#appimage{{ zstd }}{{ nomesa }} --out-link result-appimage

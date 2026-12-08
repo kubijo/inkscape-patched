@@ -12,6 +12,7 @@
   pythonEnv,
   wayland,
   writeShellApplication,
+  withMesa ? true,
 }:
 let
   schemas = pkg: "${pkg}/share/gsettings-schemas/${pkg.name}";
@@ -65,13 +66,23 @@ writeShellApplication {
       export GBM_BACKENDS_PATH=$host_lib/gbm
       export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json
     else
-      # Mesa is not tied to the kernel driver's version,
-      # so the store copy works on any host.
-      export __EGL_VENDOR_LIBRARY_FILENAMES=${mesa}/share/glvnd/egl_vendor.d/50_mesa.json
-      export __GLX_VENDOR_LIBRARY_NAME=mesa
-      export LIBGL_DRIVERS_PATH=${mesa}/lib/dri
-      export GBM_BACKENDS_PATH=${mesa}/lib/gbm
-      export VK_DRIVER_FILES=${lib.concatStringsSep ":" vulkanDrivers}
+    ${
+      if withMesa then
+        ''
+          # Mesa is not tied to the kernel driver's version,
+          # so the store copy works on any host.
+          export __EGL_VENDOR_LIBRARY_FILENAMES=${mesa}/share/glvnd/egl_vendor.d/50_mesa.json
+          export __GLX_VENDOR_LIBRARY_NAME=mesa
+          export LIBGL_DRIVERS_PATH=${mesa}/lib/dri
+          export GBM_BACKENDS_PATH=${mesa}/lib/gbm
+          export VK_DRIVER_FILES=${lib.concatStringsSep ":" vulkanDrivers}
+        ''
+      else
+        ''
+          # No GL drivers are bundled, so GTK renders in software.
+          export GDK_DISABLE=gl,vulkan
+        ''
+    }
     fi
 
     export GDK_PIXBUF_MODULE_FILE=${librsvg}/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache
