@@ -1,0 +1,387 @@
+{
+  "nodes": {
+    "appimage-type2-runtime": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792442122,
+        "narHash": "sha256-OSwpZKe+r67kXGaSlYsIYRljmjnsxd7fHul62GwMUrA=",
+        "owner": "appimage",
+        "repo": "type2-runtime",
+        "rev": "fedfad51acc2860b2916a1eef32ba4a500ff31ef",
+        "type": "github"
+      },
+      "original": {
+        "owner": "appimage",
+        "repo": "type2-runtime",
+        "type": "github"
+      }
+    },
+    "appimagecrafters-appimage-runtime": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1652289700,
+        "narHash": "sha256-uxQBDy/JA7uEboTOUmGaZ2FAKY/0dQ9c0A0N8+J+a7I=",
+        "owner": "appimagecrafters",
+        "repo": "appimage-runtime",
+        "rev": "6500a1ef68e039caba2ebab1c7ed74c2ea9e67a5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "appimagecrafters",
+        "repo": "appimage-runtime",
+        "type": "github"
+      }
+    },
+    "flake-compat": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1767039857,
+        "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
+        "owner": "nixos",
+        "repo": "flake-compat",
+        "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "repo": "flake-compat",
+        "type": "github"
+      }
+    },
+    "flake-utils": {
+      "inputs": {
+        "systems": "systems"
+      },
+      "locked": {
+        "lastModified": 1794427683,
+        "narHash": "sha256-o7ey9gEilsxaifqJWnBDlYSKbNWYQYtKwDyXeZU2kaU=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "cd489559845d81f673a12885576016c65cbe9363",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "gritql-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1774843698,
+        "narHash": "sha256-/rftecZn0eH4tx07jJEf6ycEOrqpSAj+9st8c8+ySvU=",
+        "owner": "biomejs",
+        "repo": "gritql",
+        "rev": "dbe8faba29a3a7008805aa431534742070002933",
+        "type": "github"
+      },
+      "original": {
+        "owner": "biomejs",
+        "ref": "v0.0.3",
+        "repo": "gritql",
+        "type": "github"
+      }
+    },
+    "inkscape-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796596178,
+        "narHash": "sha256-I8fnJwIGyofgBb3wc3ATyYa4Z+vFG0mnkNDCBEDCZOk=",
+        "ref": "refs/heads/master",
+        "rev": "6b9e28a78b80e3869b1dfaea44d5cee792a3ce3a",
+        "shallow": true,
+        "submodules": true,
+        "type": "git",
+        "url": "https://gitlab.com/inkscape/inkscape"
+      },
+      "original": {
+        "shallow": true,
+        "submodules": true,
+        "type": "git",
+        "url": "https://gitlab.com/inkscape/inkscape"
+      }
+    },
+    "nix-appimage": {
+      "inputs": {
+        "appimage-type2-runtime": "appimage-type2-runtime",
+        "appimagecrafters-appimage-runtime": "appimagecrafters-appimage-runtime",
+        "flake-compat": "flake-compat",
+        "flake-utils": "flake-utils",
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1794834261,
+        "narHash": "sha256-CeR1l9Dn3Q/U3A430zWtH3HB2Uhx9/v9hdlUj3Q1ZEU=",
+        "owner": "ralismark",
+        "repo": "nix-appimage",
+        "rev": "28b2101de3f7d0a30e3fff0ed4b6862adba42939",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ralismark",
+        "repo": "nix-appimage",
+        "type": "github"
+      }
+    },
+    "nix-gritql": {
+      "inputs": {
+        "gritql-src": "gritql-src",
+        "nixpkgs-pinned": [
+          "nix-tools",
+          "nixpkgs-pinned"
+        ],
+        "tree-sitter-facade-src": "tree-sitter-facade-src",
+        "tree-sitter-gritql-src": "tree-sitter-gritql-src",
+        "web-tree-sitter-src": "web-tree-sitter-src"
+      },
+      "locked": {
+        "lastModified": 1793457529,
+        "narHash": "sha256-kqzZG+rNJYYdeqy/CvKxwW3BBnEOBw/ZdvxXCM3KKcc=",
+        "owner": "kubijo",
+        "repo": "nix-gritql",
+        "rev": "1d5d48471a0df6074a868c82ed9cf9f49d5c3499",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kubijo",
+        "ref": "v0.7.0",
+        "repo": "nix-gritql",
+        "type": "github"
+      }
+    },
+    "nix-tools": {
+      "inputs": {
+        "nix-gritql": "nix-gritql",
+        "nixpkgs-pinned": "nixpkgs-pinned",
+        "pyproject-build-systems": "pyproject-build-systems",
+        "pyproject-nix": "pyproject-nix",
+        "uv2nix": "uv2nix"
+      },
+      "locked": {
+        "lastModified": 1796741111,
+        "narHash": "sha256-wsQCa7T6eAf6xPeOfDU2eH6ohMNuGRdPL3qDn5rfy4k=",
+        "owner": "kubijo",
+        "repo": "nix-tools",
+        "rev": "94c2ba8b1e0b380d755d7ad76a8c903ac853c020",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kubijo",
+        "repo": "nix-tools",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1794537146,
+        "narHash": "sha256-Wpz/7x/YWnDIBu7yj6ixe8j6fIMsidd9Y+o1PqPF3iM=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "d5cc6833999746cffdfe0598f7bc801a57b887a9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-pinned": {
+      "locked": {
+        "lastModified": 1796307004,
+        "narHash": "sha256-sIqF3AGEo0BfrfsKxVQ5jdtEAwMInffjfJ5QCdL83lw=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "9166c1c574e359658c018c4a8a852ded7e553a18",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "pyproject-build-systems": {
+      "inputs": {
+        "nixpkgs": [
+          "nix-tools",
+          "nixpkgs-pinned"
+        ],
+        "pyproject-nix": [
+          "nix-tools",
+          "pyproject-nix"
+        ],
+        "uv2nix": [
+          "nix-tools",
+          "uv2nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794012432,
+        "narHash": "sha256-zBKFTg7tEGApNt+CEKI5+WNNomD5MZqYNBr+r6/Bmdg=",
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "rev": "bdbc5f8dd2ad6136bb2ccecb14f6ec343965b194",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "type": "github"
+      }
+    },
+    "pyproject-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nix-tools",
+          "nixpkgs-pinned"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793820880,
+        "narHash": "sha256-NUMabnvaL/0Ah9WM9pBMXEp+dQjMSYjezZ/fNjXouLQ=",
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "rev": "d43f0e74444c1f266c640fc49ce6ce6fb69d33c3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "inkscape-src": "inkscape-src",
+        "nix-appimage": "nix-appimage",
+        "nix-tools": "nix-tools",
+        "nixpkgs": "nixpkgs_2",
+        "pyproject-build-systems": [
+          "nix-tools",
+          "pyproject-build-systems"
+        ],
+        "pyproject-nix": [
+          "nix-tools",
+          "pyproject-nix"
+        ],
+        "uv2nix": [
+          "nix-tools",
+          "uv2nix"
+        ]
+      }
+    },
+    "systems": {
+      "locked": {
+        "lastModified": 1791244623,
+        "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "tree-sitter-facade-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1712338157,
+        "narHash": "sha256-nFvQK1NYEIuIwYp1oqGWRM0l2kqdumLTEJADmaocEdw=",
+        "owner": "getgrit",
+        "repo": "tree-sitter-facade",
+        "rev": "a26c147cea7049a5d2c42006499371b346b52648",
+        "type": "github"
+      },
+      "original": {
+        "owner": "getgrit",
+        "repo": "tree-sitter-facade",
+        "rev": "a26c147cea7049a5d2c42006499371b346b52648",
+        "type": "github"
+      }
+    },
+    "tree-sitter-gritql-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1736264979,
+        "narHash": "sha256-nfEvwujjELM7l7MmN/HG4X/zQNZN67mezI1Hn9YxMgM=",
+        "owner": "getgrit",
+        "repo": "tree-sitter-gritql",
+        "rev": "f9d98660bd7ae78c9211cb52e295bcd6531a8121",
+        "type": "github"
+      },
+      "original": {
+        "owner": "getgrit",
+        "repo": "tree-sitter-gritql",
+        "rev": "f9d98660bd7ae78c9211cb52e295bcd6531a8121",
+        "type": "github"
+      }
+    },
+    "uv2nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nix-tools",
+          "nixpkgs-pinned"
+        ],
+        "pyproject-nix": [
+          "nix-tools",
+          "pyproject-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793272761,
+        "narHash": "sha256-3CE1CEwprYlHRlRVkXDkhqec0jjF9Cti7tdk8vVDsCM=",
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "rev": "c361746c7d630d98b972378290547c8d35542a7a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "type": "github"
+      }
+    },
+    "web-tree-sitter-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1684939404,
+        "narHash": "sha256-0HBMN6mSdkVc0XVIr3LvY3npPfFn/tKUuXczUUtwR88=",
+        "owner": "getgrit",
+        "repo": "web-tree-sitter",
+        "rev": "9a01e452ec7288851405722e13aca08d9d90b6b1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "getgrit",
+        "repo": "web-tree-sitter",
+        "rev": "9a01e452ec7288851405722e13aca08d9d90b6b1",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

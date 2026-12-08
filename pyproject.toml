@@ -1,0 +1,36 @@
+[project]
+name = "inkscape-wrapper-tools"
+version = "0.1.0"
+description = "Patch-series tooling for the Inkscape wrapper"
+requires-python = ">=3.15,<3.16"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=9"]
+
+[tool.uv]
+package = false
+prerelease = "disallow"
+
+[tool.ruff]
+line-length = 120
+target-version = "py315"
+
+[tool.ruff.format]
+quote-style = "single"
+
+# nix-tools stages this config into the store, so ruff cannot infer first-party modules from `src`.
+[tool.ruff.lint.isort]
+known-first-party = ["inkscape_patches"]
+
+# Only the tests import pytest, which is why it is a dev dependency.
+[tool.deptry.per_rule_ignores]
+DEP004 = ["pytest"]
+
+[tool.basedpyright]
+typeCheckingMode = "all"
+failOnWarnings = true
+enableTypeIgnoreComments = false
+pythonVersion = "3.15"
+include = ["tools"]
+extraPaths = ["tools"]

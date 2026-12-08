@@ -1,0 +1,4 @@
+[submodule "inkscape"]
+	path = inkscape
+	url = git@gitlab.com:inkscape/inkscape.git
+	ignore = all
