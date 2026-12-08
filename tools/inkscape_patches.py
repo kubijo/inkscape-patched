@@ -117,6 +117,8 @@ class Wrapper:
                 'format-patch',
                 '--zero-commit',
                 '--no-signature',
+                # A series-wide "[PATCH n/m]" would rewrite every patch on each addition.
+                '--no-numbered',
                 '-o',
                 staging,
                 f'{self.locked_rev()}..{BRANCH}',

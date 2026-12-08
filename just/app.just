@@ -35,6 +35,11 @@ test: build
 run *args:
     {{ nix_dev }} inkscape-run '{{ build_dir }}/install_dir/bin/inkscape' {{ args }}
 
+# Run the dev build headless under gdb, with a backtrace per GLib/GTK log message (-s SECONDS, -x GDB_SCRIPT, -b BINARY, -- INKSCAPE_ARGS)
+[positional-arguments]
+headless-gdb *args: build
+    {{ nix_dev }} inkscape-headless-gdb -b '{{ build_dir }}/install_dir/bin/inkscape' "$@"
+
 # Hermetic build of the pinned upstream commit plus patches/*.patch into ./result
 package:
     {{ nix_dev }} inkscape-patches tracked

@@ -75,6 +75,9 @@
         inkscape-patches = pkgs.callPackage ./nix/inkscape-patches.nix { python = pythonEnvs.runtime; };
         inkscape-configure = pkgs.callPackage ./nix/inkscape-configure.nix { inherit cmakeFlags; };
         inkscape-run = pkgs.callPackage ./nix/inkscape-run.nix { };
+        inkscape-headless-gdb = pkgs.callPackage ./nix/inkscape-headless-gdb.nix {
+          inherit (tools) inkscape-run;
+        };
         inkscape-test = pkgs.callPackage ./nix/inkscape-test.nix {
           inherit testEnv;
           inherit (inkscape) pythonEnv;
