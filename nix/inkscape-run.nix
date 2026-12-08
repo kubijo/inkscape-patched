@@ -9,6 +9,7 @@
   libgbm,
   librsvg,
   mesa,
+  pythonEnv,
   wayland,
   writeShellApplication,
 }:
@@ -83,6 +84,10 @@ writeShellApplication {
         "${hicolor-icon-theme}/share"
       ]
     }"
+
+    # Extensions run `python3` from PATH,
+    # where the package's wrapper puts this env too.
+    export PATH="${pythonEnv}/bin:$PATH"
 
     exec "$@"
   '';
