@@ -1,0 +1,398 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Josef=20Kub=C3=AD=C4=8Dek?= <kubijo@gmail.com>
+Date: Tue, 8 Dec 2026 18:01:22 +0200
+Subject: [PATCH] Fix GTK runtime warnings
+
+- Dark theme via gtk-interface-color-scheme, with a theme reload
+- Transform page: description box outside the grid
+- Status bar: apply zoom/rotation after the layout pass
+- Tab strip: ellipsize labels, never allocate below minimum
+---
+ src/ui/dialog/startup.cpp           |  7 +---
+ src/ui/dialog/transformation.cpp    | 13 ++++++-
+ src/ui/themes.cpp                   | 60 ++++++++++++++++-------------
+ src/ui/themes.h                     |  3 ++
+ src/ui/widget/generic/tab-strip.cpp | 12 ++++--
+ src/ui/widget/status-bar.cpp        | 35 +++++++++++++++--
+ src/ui/widget/status-bar.h          |  5 +++
+ 7 files changed, 93 insertions(+), 42 deletions(-)
+
+diff --git a/src/ui/dialog/startup.cpp b/src/ui/dialog/startup.cpp
+index 16ebce9e7b..f444c86c5e 100644
+--- a/src/ui/dialog/startup.cpp
++++ b/src/ui/dialog/startup.cpp
+@@ -528,12 +528,7 @@ StartScreen::refresh_theme(Glib::ustring theme_name)
+     auto preferDarkTheme = prefs->getBool("/theme/preferDarkTheme", true);
+ 
+     settings->property_gtk_theme_name() = theme_name;
+-#if GTKMM_CHECK_VERSION(4, 20, 0)
+-    settings->property_gtk_interface_color_scheme() =
+-        preferDarkTheme ? Gtk::InterfaceColorScheme::DARK : Gtk::InterfaceColorScheme::LIGHT;
+-#else
+-    settings->property_gtk_application_prefer_dark_theme() = preferDarkTheme;
+-#endif
++    ThemeContext::setPreferDarkTheme(preferDarkTheme);
+     settings->property_gtk_icon_theme_name() = prefs->getString("/theme/iconTheme", prefs->getString("/theme/defaultIconTheme", ""));
+ 
+     if (prefs->getBool("/theme/symbolicIcons", false)) {
+diff --git a/src/ui/dialog/transformation.cpp b/src/ui/dialog/transformation.cpp
+index e7ebe7dea2..80b43582a8 100644
+--- a/src/ui/dialog/transformation.cpp
++++ b/src/ui/dialog/transformation.cpp
+@@ -402,9 +402,9 @@ void Transformation::layoutPageTransform()
+     img->set_pixel_size(52);
+     img->set_margin_top(4);
+     img->set_margin_bottom(4);
+-    _page_transform.table().attach(*img, 0, 5, 1, 1);
+ 
+     auto const descr = Gtk::make_managed<Gtk::Label>();
++    descr->set_hexpand();
+     descr->set_wrap();
+     descr->set_wrap_mode(Pango::WrapMode::WORD);
+     descr->set_text(
+@@ -415,7 +415,16 @@ void Transformation::layoutPageTransform()
+         "</small>")
+     );
+     descr->set_use_markup();
+-    _page_transform.table().attach(*descr, 1, 5, 2, 1);
++
++    // Outside the grid: GtkGridLayout measures its unconstrained height
++    // at minimum column widths, where this label wraps the most, so it
++    // would report more height than any wider allocation needs.
++    auto const about = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
++    about->set_margin(4);
++    about->set_margin_top(0);
++    about->append(*img);
++    about->append(*descr);
++    _page_transform.append(*about);
+ 
+     _page_transform.table().attach(_units_transform, 2, 4, 1, 1);
+ 
+diff --git a/src/ui/themes.cpp b/src/ui/themes.cpp
+index 0c86e8ca7d..b52e2bb986 100644
+--- a/src/ui/themes.cpp
++++ b/src/ui/themes.cpp
+@@ -65,7 +65,7 @@ void ThemeContext::inkscape_fill_gtk(const gchar *path, gtkThemeList &themes)
+     while ((dir_entry = g_dir_read_name(dir))) {
+         gchar *filename = g_build_filename(path, dir_entry, "gtk-4.0", "gtk.css", nullptr);
+         bool has_prefer_dark = false;
+-  
++
+         Glib::ustring theme = dir_entry;
+         gchar *filenamedark = g_build_filename(path, dir_entry, "gtk-4.0", "gtk-dark.css", nullptr);
+         if (g_file_test(filenamedark, G_FILE_TEST_IS_REGULAR))
+@@ -79,14 +79,14 @@ void ThemeContext::inkscape_fill_gtk(const gchar *path, gtkThemeList &themes)
+         g_free(filename);
+         g_free(filenamedark);
+     }
+-  
++
+     g_dir_close(dir);
+ }
+ 
+ /**
+  * Get available themes based on locations of gtk directories.
+  */
+-std::map<Glib::ustring, bool> 
++std::map<Glib::ustring, bool>
+ ThemeContext::get_available_themes()
+ {
+     // NOTE: This function tries to mimic what _gtk_css_find_theme in gtk4 does to locate a theme;
+@@ -100,7 +100,7 @@ ThemeContext::get_available_themes()
+     gchar **builtin_themes;
+     guint i, j;
+     const gchar *const *dirs;
+-  
++
+     /* Builtin themes */
+     builtin_themes = g_resources_enumerate_children("/org/gtk/libgtk/theme", G_RESOURCE_LOOKUP_FLAGS_NONE, nullptr);
+     for (i = 0; builtin_themes[i] != NULL; i++) {
+@@ -132,10 +132,10 @@ ThemeContext::get_available_themes()
+ 
+     path = Glib::build_filename(g_get_user_data_dir(), "themes", nullptr);
+     inkscape_fill_gtk(path.c_str(), themes);
+-  
++
+     path = Glib::build_filename(g_get_home_dir(), ".themes", nullptr);
+     inkscape_fill_gtk(path.c_str(), themes);
+-  
++
+     dirs = g_get_system_data_dirs();
+     for (i = 0; dirs[i]; i++) {
+         path = Glib::build_filename(dirs[i], "themes", nullptr);
+@@ -144,7 +144,7 @@ ThemeContext::get_available_themes()
+     return themes;
+ }
+ 
+-Glib::ustring 
++Glib::ustring
+ ThemeContext::get_symbolic_colors()
+ {
+     Glib::ustring css_str;
+@@ -159,7 +159,7 @@ ThemeContext::get_symbolic_colors()
+     css_str += "@define-color success_color " + colorsetsuccess.toString() + ";\n";
+     /* ":not(.rawstyle) > image" works only on images in first level of widget container
+     if in the future we use a complex widget with more levels and we dont want to tweak the color
+-    here, retaining default we can add more lines like ":not(.rawstyle) > > image" 
++    here, retaining default we can add more lines like ":not(.rawstyle) > > image"
+     if we not override the color we use defautt theme colors*/
+     bool overridebasecolor = !prefs->getBool("/theme/symbolicDefaultBaseColors", true);
+     if (overridebasecolor) {
+@@ -280,8 +280,7 @@ void ThemeContext::add_gtk_css(bool only_providers, bool cached)
+         if (gtkthemename != "") {
+             g_object_set(settings, "gtk-theme-name", gtkthemename.c_str(), nullptr);
+         }
+-        bool preferdarktheme = prefs->getBool("/theme/preferDarkTheme", false);
+-        g_object_set(settings, "gtk-application-prefer-dark-theme", preferdarktheme, nullptr);
++        setPreferDarkTheme(prefs->getBool("/theme/preferDarkTheme", false));
+         themeiconname = prefs->getString("/theme/iconTheme");
+         if (themeiconname != "") {
+             g_object_set(settings, "gtk-icon-theme-name", themeiconname.c_str(), nullptr);
+@@ -311,22 +310,22 @@ void ThemeContext::add_gtk_css(bool only_providers, bool cached)
+             shade = 1 + contrast;
+         }
+         Glib::ustring current_theme = prefs->getString("/theme/gtkTheme", prefs->getString("/theme/defaultGtkTheme", ""));
+-        
++
+         std::string cssstring = "";
+         if (cached && !cssstringcached.empty()) {
+-            cssstring = cssstringcached;    
++            cssstring = cssstringcached;
+         } else {
+             auto current_themeprovider = Gtk::CssProvider::create();
+             current_themeprovider->load_named(current_theme, variant);
+             cssstring = current_themeprovider->to_string();
+         }
+         if (contrast) {
+-            std::string cssdefined = ""; 
++            std::string cssdefined = "";
+             // we do this way to fix issue Inkscape#2345
+             // windows seem crash if text length > 2000;
+-            
++
+             std::istringstream f(cssstring);
+-            std::string line;    
++            std::string line;
+             while (std::getline(f, line)) {
+                 // here we ignore most of class to parse because is in additive mode
+                 // so stiles not applied are set on previous context style
+@@ -375,7 +374,7 @@ void ThemeContext::add_gtk_css(bool only_providers, bool cached)
+         if (_contrastthemeprovider) {
+             Gtk::StyleProvider::remove_provider_for_display(display, _contrastthemeprovider);
+         }
+-    } 
++    }
+     Glib::ustring style = get_filename(UIS, "style.css");
+     if (!style.empty()) {
+         if (_styleprovider) {
+@@ -486,6 +485,22 @@ void ThemeContext::add_gtk_css(bool only_providers, bool cached)
+ 
+ }
+ 
++void ThemeContext::setPreferDarkTheme(bool const dark)
++{
++    auto const settings = Gtk::Settings::get_default();
++    if (!settings) return;
++#if GTKMM_CHECK_VERSION(4, 20, 0)
++    settings->property_gtk_interface_color_scheme() =
++        dark ? Gtk::InterfaceColorScheme::DARK : Gtk::InterfaceColorScheme::LIGHT;
++    // Unlike the deprecated gtk-application-prefer-dark-theme, the color scheme
++    // does not reload the theme, so themes that ship their dark variant
++    // as gtk-dark.css (like Inkscape's) switch only when the name is set.
++    settings->property_gtk_theme_name() = settings->property_gtk_theme_name().get_value();
++#else
++    settings->property_gtk_application_prefer_dark_theme() = dark;
++#endif
++}
++
+ /**
+  * Check if current applied theme is dark or not by looking at style context.
+  * This is important to check system default theme is dark or not
+@@ -501,16 +516,7 @@ bool ThemeContext::isCurrentThemeDark(Gtk::Window * const window)
+     Glib::ustring current_theme =
+         prefs->getString("/theme/gtkTheme", prefs->getString("/theme/defaultGtkTheme", ""));
+ 
+-    if (auto const settings = Gtk::Settings::get_default()) {
+-        auto preferDarkTheme = prefs->getBool("/theme/preferDarkTheme", false);
+-#if GTKMM_CHECK_VERSION(4, 20, 0)
+-        settings->property_gtk_interface_color_scheme() =
+-            preferDarkTheme ? Gtk::InterfaceColorScheme::DARK : Gtk::InterfaceColorScheme::LIGHT;
+-#endif
+-        // This method is deprecated, but still has effect on older themes that don't use CSS media queries to find
+-        // the current dark/light setting.
+-        settings->property_gtk_application_prefer_dark_theme() = preferDarkTheme;
+-    }
++    setPreferDarkTheme(prefs->getBool("/theme/preferDarkTheme", false));
+ 
+     auto dark = current_theme.find(":dark") != std::string::npos;
+ 
+@@ -526,7 +532,7 @@ bool ThemeContext::isCurrentThemeDark(Gtk::Window * const window)
+     return dark;
+ }
+ 
+-void 
++void
+ ThemeContext::themechangecallback() {
+     Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+     // sync "dark" class between app window and floating dialog windows to ensure that
+diff --git a/src/ui/themes.h b/src/ui/themes.h
+index aaa5f86832..56663ae6d9 100644
+--- a/src/ui/themes.h
++++ b/src/ui/themes.h
+@@ -78,6 +78,9 @@ public:
+     // True if current theme (applied one) is dark
+     bool isCurrentThemeDark(Gtk::Window *window);
+ 
++    /// Apply the dark/light preference to the default GtkSettings and reload the theme
++    static void setPreferDarkTheme(bool dark);
++
+     // Get CSS foreground colors resulting from classes ".highlight-color-[1-8]"
+     static std::vector<guint32> getHighlightColors(Gtk::Window *window);
+ 
+diff --git a/src/ui/widget/generic/tab-strip.cpp b/src/ui/widget/generic/tab-strip.cpp
+index eb98a86aea..08c43faeb8 100644
+--- a/src/ui/widget/generic/tab-strip.cpp
++++ b/src/ui/widget/generic/tab-strip.cpp
+@@ -71,6 +71,9 @@ struct SimpleTab : Gtk::Widget
+     {
+         _name.set_halign(Gtk::Align::START);
+         _name.set_xalign(0);
++        // Lets size_allocate_vfunc squeeze the label below its text width;
++        // without it GTK rejects every narrower allocation as too small.
++        _name.set_ellipsize(Pango::EllipsizeMode::END);
+         _handle.set_from_icon_name("dnd");
+         _handle.set_visible(false);
+ 
+@@ -200,7 +203,8 @@ struct SimpleTab : Gtk::Widget
+ 
+         // text label, if any
+         if (_name.get_visible()) {
+-            auto name_w = _name.measure(Gtk::Orientation::HORIZONTAL, -1).sizes.natural;
++            auto const name_sizes = _name.measure(Gtk::Orientation::HORIZONTAL, -1).sizes;
++            auto name_w = name_sizes.natural;
+             auto opacity = _name.get_opacity();
+             auto delta = width - MARGIN - icon_w;
+             bool show_label = true;
+@@ -215,7 +219,7 @@ struct SimpleTab : Gtk::Widget
+                 _name.set_opacity(1);
+                 width -= MARGIN;
+                 x += MARGIN;
+-                int w = std::min(width, name_w);
++                int w = std::max(std::min(width, name_w), name_sizes.minimum);
+                 _name.size_allocate(Gtk::Allocation(x, y, w, height), -1);
+                 x += w;
+                 width -= w;
+@@ -224,8 +228,8 @@ struct SimpleTab : Gtk::Widget
+                 // not enough space - hide text using 0 opacity (cannot use visibility; it would trigger re-alloc)
+                 _name.set_opacity(0);
+                 // move the label out of the way so it doesn't interfere with the close button;
+-                // do not size it to 0, gtk doesn't like that and complains
+-                _name.size_allocate(Gtk::Allocation(MARGIN, y, 10, height), -1);
++                // do not size it below its minimum, gtk doesn't like that and complains
++                _name.size_allocate(Gtk::Allocation(MARGIN, y, name_sizes.minimum, height), -1);
+                 center_icon = true;
+             }
+         }
+diff --git a/src/ui/widget/status-bar.cpp b/src/ui/widget/status-bar.cpp
+index 139a2a0786..cc74782350 100644
+--- a/src/ui/widget/status-bar.cpp
++++ b/src/ui/widget/status-bar.cpp
+@@ -11,6 +11,7 @@
+ 
+ #include "status-bar.h"
+ 
++#include <glibmm/main.h>
+ #include <gtkmm/applicationwindow.h>
+ #include <gtkmm/popovermenu.h>
+ 
+@@ -43,7 +44,7 @@ StatusBar::StatusBar()
+     // **** Snapshot  ****
+ 
+     snapshot  = &UI::get_widget<Gtk::Box> (builder, "statusbar-snapshot");
+-   
++
+     // ******** Zoom ********
+ 
+     _zoom = &UI::get_derived_widget<UI::Widget::InkSpinButton>(builder, "statusbar-zoom");
+@@ -232,9 +233,26 @@ bool StatusBar::zoom_popup(PopupMenuOptionalClick)
+     return true;
+ }
+ 
++// The canvas zooms and rotates from its size_allocate,
++// and a new value resizes the spin button.
++//
++// Applying it there makes GTK allocate the status bar
++// with that resize still queued, so the value is applied
++// once the layout pass is over.
+ void StatusBar::update_zoom()
+ {
+-    if (_blocker.pending()) {
++    if (_blocker.pending() || _zoom_update.connected()) {
++        return;
++    }
++    _zoom_update = Glib::signal_idle().connect([this] {
++        apply_zoom();
++        return false;
++    });
++}
++
++void StatusBar::apply_zoom()
++{
++    if (_blocker.pending() || !desktop) {
+         return;
+     }
+     auto guard = _blocker.block();
+@@ -274,7 +292,18 @@ bool StatusBar::rotate_popup(PopupMenuOptionalClick)
+ 
+ void StatusBar::update_rotate()
+ {
+-    if (_blocker.pending()) {
++    if (_blocker.pending() || _rotate_update.connected()) {
++        return;
++    }
++    _rotate_update = Glib::signal_idle().connect([this] {
++        apply_rotate();
++        return false;
++    });
++}
++
++void StatusBar::apply_rotate()
++{
++    if (_blocker.pending() || !desktop) {
+         return;
+     }
+     auto guard = _blocker.block();
+diff --git a/src/ui/widget/status-bar.h b/src/ui/widget/status-bar.h
+index a809a293de..ba023402c3 100644
+--- a/src/ui/widget/status-bar.h
++++ b/src/ui/widget/status-bar.h
+@@ -13,6 +13,7 @@
+ #define INKSCAPE_UI_WIDGET_STATUSBAR_H
+ 
+ #include <gtkmm/box.h>
++#include <sigc++/scoped_connection.h>
+ 
+ #include "message.h"
+ #include "preferences.h" // observer
+@@ -65,10 +66,12 @@ private:
+     void zoom_value_changed(double value);
+     void zoom_menu_handler();
+     bool zoom_popup(PopupMenuOptionalClick);
++    void apply_zoom();
+ 
+     void rotate_value_changed(double value);
+     void rotate_menu_handler();
+     bool rotate_popup(PopupMenuOptionalClick);
++    void apply_rotate();
+ 
+     // From left to right
+     SelectedStyle* selected_style = nullptr;
+@@ -87,6 +90,8 @@ private:
+     SPDesktop* desktop = nullptr;
+ 
+     OperationBlocker _blocker;
++    sigc::scoped_connection _zoom_update;
++    sigc::scoped_connection _rotate_update;
+ 
+     Inkscape::PrefObserver preference_observer;
+ };
