@@ -210,9 +210,16 @@
             }
             {
               includes = [ "*" ];
-              exclude = [ "tools/**/*.py" ];
+              exclude = [
+                "tools/**/*.py"
+                "patches/*.patch"
+              ];
               stages = [ "tests" ];
               reason = "Declarative config, docs and recipe dispatch, with no unit-test surface";
+            }
+            {
+              includes = [ "patches/*.patch" ];
+              reason = "Byte-exact git format-patch output; applied and tested by the package build";
             }
           ];
         };

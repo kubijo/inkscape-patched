@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Josef=20Kub=C3=AD=C4=8Dek?= <kubijo@gmail.com>
+Date: Tue, 8 Dec 2026 17:03:44 +0200
+Subject: [PATCH] Transform dialog: remember Relative move, default off
+
+---
+ src/preferences-skeleton.h       | 2 +-
+ src/ui/dialog/transformation.cpp | 4 +++-
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/src/preferences-skeleton.h b/src/preferences-skeleton.h
+index a47d65fd55..e933393fc5 100644
+--- a/src/preferences-skeleton.h
++++ b/src/preferences-skeleton.h
+@@ -222,7 +222,7 @@ static char const preferences_skeleton[] =
+     <group id="fillstroke"/>
+     <group id="filtereffects"/>
+     <group id="textandfont"/>
+-    <group id="transformation" applyseparately="0"/>
++    <group id="transformation" applyseparately="0" moverelative="0"/>
+     <group id="align"/>
+     <group id="xml" h="500" w="300" />
+     <group id="find"/>
+diff --git a/src/ui/dialog/transformation.cpp b/src/ui/dialog/transformation.cpp
+index fb7f088ecd..e7ebe7dea2 100644
+--- a/src/ui/dialog/transformation.cpp
++++ b/src/ui/dialog/transformation.cpp
+@@ -246,7 +246,7 @@ void Transformation::layoutPageMove()
+     // Relative moves
+     _page_move.table().attach(_check_move_relative, 0, 2, 2, 1);
+ 
+-    _check_move_relative.set_active(true);
++    _check_move_relative.set_active(Inkscape::Preferences::get()->getBool("/dialogs/transformation/moverelative"));
+     _check_move_relative.signal_toggled()
+         .connect(sigc::mem_fun(*this, &Transformation::onMoveRelativeToggled));
+ }
+@@ -695,6 +695,8 @@ void Transformation::applyPageTransform(Inkscape::Selection *selection, bool dup
+ 
+ void Transformation::onMoveRelativeToggled()
+ {
++    Inkscape::Preferences::get()->setBool("/dialogs/transformation/moverelative", _check_move_relative.get_active());
++
+     auto selection = getSelection();
+     if (!selection || selection->isEmpty())
+         return;
