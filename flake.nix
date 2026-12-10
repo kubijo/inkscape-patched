@@ -113,7 +113,10 @@
           ".gitignore"
         ];
         format = {
-          exclude = [ ".gitmodules" ];
+          exclude = [
+            ".gitmodules"
+            "LICENSE"
+          ];
           python.configFile = ./pyproject.toml;
           whitespace.includes = [ ".gitignore" ];
         };
@@ -210,6 +213,10 @@
             {
               includes = [ "CLAUDE.md" ];
               reason = "Symlink to AGENTS.md, which is formatted and linted";
+            }
+            {
+              includes = [ "LICENSE" ];
+              reason = "Verbatim GPL text";
             }
             {
               includes = [ "*" ];

@@ -16,3 +16,7 @@ Builds upstream Inkscape (the `inkscape/` submodule) with a local patch series, 
 - The submodule gitlink follows that rev (set by `just app apply`), never the `patched` HEAD.
 - `patches/*.patch` is the source of truth; the `patched` branch in `inkscape/` is disposable.
 - Upstream `AI_POLICY.md` forbids submitting AI-generated work, so these patches stay local.
+
+## License
+
+GPL-2.0-or-later, like the Inkscape sources the patches derive from. The full text is in `LICENSE`.
